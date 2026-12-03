@@ -2,9 +2,10 @@
 body{margin:0;font:11px sans-serif;background:#fff}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}
 .q{border:1px solid #aaa;padding:3px}.q b{color:#c00}.f svg{width:100%;height:auto;max-height:190px}.o{display:flex;gap:2px;flex-wrap:wrap}
 .o div{flex:1 0 30%;border:1px solid #ddd;text-align:center;font-size:10px}.o div.a{border:3px solid #0a0}.o svg{width:100%;height:auto;max-height:70px}
-</style></head><body><div id="g"></div><script src="../questions.js"></script><script>
+</style></head><body><div id="g"></div><script src="../questions.js"></script><script src="../gen.js"></script><script>
 const part = new URLSearchParams(location.search).get('p') || '0';
-const qs = QUESTIONS.filter(q => (q.fig || q.opts.some(o => o.includes('<svg'))));
+const rx = new RegExp(new URLSearchParams(location.search).get('f') || '.');
+const qs = QUESTIONS.filter(q => rx.test(q.id) && (q.fig || q.opts.some(o => o.includes('<svg'))));
 const half = Math.ceil(qs.length / 2), sel = part === '0' ? qs.slice(0, half) : qs.slice(half);
 document.getElementById('g').innerHTML = sel.map(q => `<div class="q"><b>${q.id}</b> cevap ${'ABCDEF'[q.ans]}<div class="f">${q.fig || ''}</div><div class="o">${q.opts.map((o, i) => `<div class="${i === q.ans ? 'a' : ''}">${'ABCDEF'[i]}${o.includes('<svg') ? o : ''}</div>`).join('')}</div></div>`).join('');
 </script></body></html>

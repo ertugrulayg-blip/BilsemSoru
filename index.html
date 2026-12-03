@@ -45,6 +45,7 @@
   .stars { font-weight: 800; font-size: 20px; color: #f08c00; min-width: 60px; text-align: right; }
   .timer { font-weight: 700; font-size: 18px; color: #555; min-width: 56px; text-align: center; }
   .card { background: #fff; border-radius: 26px; padding: 20px 22px 24px; box-shadow: 0 8px 24px rgba(91,43,216,.12); }
+  .chg { margin-left: 8px; font-size: 14px; background: #fff; color: var(--mor); font-weight: 700; border: 2px solid #ddd6fe; border-radius: 99px; padding: 3px 10px; }
   .src { display: inline-block; font-size: 13px; font-weight: 700; color: var(--mor); background: #ede7ff; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px; }
   .qtext { font-size: 22px; line-height: 1.5; }
   .qtext p { margin: 6px 0 10px; }
@@ -128,7 +129,7 @@
 <section id="home" class="screen on">
   <div class="hero">
     <h1><span>B</span><span>İ</span><span>L</span><span>S</span><span>E</span><span>M</span></h1>
-    <p>2. Sınıf · Dokun, Çöz, Öğren! 🌟</p>
+    <p id="hsub"></p>
   </div>
   <div class="menu" id="menu"></div>
   <div class="opts-row">
@@ -136,7 +137,7 @@
     <button class="toggle" id="tRead">🗣️ Soruyu sesli oku</button>
     <button class="toggle" id="tExam">⏱️ Sınav modu (cevaplar sonda)</button>
   </div>
-  <div class="foot">Sorular: MEB 22 Mart 2015 2. sınıf BİLSEM sınavı (resmî cevap anahtarı), BİLSEM çıkmış soruları ve BİLSEM tarzı örnek sorulardan hazırlanmıştır.<br>Şekiller uygulama için yeniden çizilmiştir.</div>
+  <div class="foot">Sorular BİLSEM sınavlarında çıkmış sorular ve aynı tarzda hazırlanmış özgün sorulardan oluşur.<br>Tüm şekiller uygulama için yeniden çizilmiştir.</div>
 </section>
 
 <section id="quiz" class="screen">
@@ -170,6 +171,7 @@
 </section>
 
 <script src="questions.js"></script>
+<script src="gen.js"></script>
 <script src="ads.js"></script>
 <script>
 const $ = s => document.querySelector(s);
@@ -177,27 +179,43 @@ const L = 'ABCDEF';
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('bilsem2.' + k)) ?? d; } catch { return d; } }, set(k, v) { localStorage.setItem('bilsem2.' + k, JSON.stringify(v)); } };
 const settings = Object.assign({ sound: true, read: false, exam: false }, store.get('settings', {}));
 
+const GRADES = [{ g: 2, title: '2. Sınıf', ico: '🎒' }];
+let GRADE = store.get('grade', null);
+const inG = () => QUESTIONS.filter(q => (q.grade || 2) === GRADE);
 const MODES = [
-  { key: 'meb', ico: '📝', title: 'Gerçek Sınav: MEB 2015', sub: 'Türkçe, Matematik, Genel Yetenek', pick: () => QUESTIONS.filter(q => q.set === 'meb'), order: true },
-  { key: 'sekil', ico: '🔷', title: 'Şekil Yeteneği', sub: 'Matris, örüntü, küp, parça', pick: () => QUESTIONS.filter(q => q.cat === 'sekil') },
-  { key: 'sozel', ico: '🔤', title: 'Sözel Yetenek', sub: 'Benzeşim, okuma, anlam', pick: () => QUESTIONS.filter(q => q.cat === 'sozel') },
-  { key: 'sayisal', ico: '🔢', title: 'Sayısal Yetenek', sub: 'Problem, şifre, sayma', pick: () => QUESTIONS.filter(q => q.cat === 'sayisal') },
-  { key: 'mix', ico: '🎲', title: 'Karışık 20 Soru', sub: 'Her yerden rastgele', pick: () => shuffle(QUESTIONS.slice()).slice(0, 20) },
-  { key: 'wrong', ico: '🔁', title: 'Yanlışlarımı Tekrar Çöz', sub: 'Daha önce yanlış yaptıkların', pick: () => QUESTIONS.filter(q => store.get('wrong', []).includes(q.id)) },
+  { key: 'sozel', ico: '🔤', title: 'Sözel', sub: 'Benzeşim, anlam, okuma, mantık', pick: () => inG().filter(q => q.cat === 'sozel') },
+  { key: 'sayisal', ico: '🔢', title: 'Sayısal', sub: 'Problem, örüntü, saat, şifre, küp', pick: () => inG().filter(q => q.cat === 'sayisal') },
+  { key: 'sekil', ico: '🔷', title: 'Şekil', sub: 'Matris, simetri, döndürme, katlama', pick: () => inG().filter(q => q.cat === 'sekil') },
+  { key: 'mix', ico: '🎲', title: 'Karışık 20 Soru', sub: 'Her konudan rastgele', pick: () => shuffle(inG().slice()).slice(0, 20) },
+  { key: 'wrong', ico: '🔁', title: 'Yanlışlarımı Tekrar Çöz', sub: 'Daha önce yanlış yaptıkların', pick: () => inG().filter(q => store.get('wrong', []).includes(q.id)) },
 ];
-function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const CATN = { sozel: 'Sözel', sayisal: 'Sayısal', sekil: 'Şekil' };
+function topicOf(q) {
+  if (q.topic) return q.topic;
+  const p = (q.src || '').split(' · ')[1];
+  if (p) { const s = p.replace(/\s*\d+$/, '').trim(); if (s && s !== 'Genel Yetenek') return s; }
+  return CATN[q.cat] || '';
+}function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
 
 function renderHome() {
-  const best = store.get('best', {}), wrong = store.get('wrong', []);
-  $('#menu').innerHTML = MODES.map(m => {
-    const n = m.key === 'mix' ? 20 : m.pick().length;
-    if (m.key === 'wrong' && !n) return '';
-    const b = best[m.key] != null ? `<span class="best">🏆 %${best[m.key]}</span>` : '';
-    return `<button data-k="${m.key}"><span class="ico">${m.ico}</span><span>${m.title}<small>${m.sub} · ${n} soru</small></span>${b}</button>`;
-  }).join('');
-  $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => { beep('tap'); start(b.dataset.k); });
+  const best = store.get('best', {});
+  if (!GRADE) {
+    $('#hsub').textContent = 'Sınıfını seç · Dokun, Çöz, Öğren! 🌟';
+    $('#menu').innerHTML = GRADES.map(x => `<button data-g="${x.g}"><span class="ico">${x.ico}</span><span>${x.title}<small>${QUESTIONS.filter(q => (q.grade || 2) === x.g).length} soru</small></span></button>`).join('');
+    $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => { beep('tap'); GRADE = +b.dataset.g; store.set('grade', GRADE); renderHome(); });
+  } else {
+    $('#hsub').innerHTML = `${GRADE}. Sınıf · Dokun, Çöz, Öğren! 🌟 <button class="chg" id="bGrade">Sınıf değiştir</button>`;
+    $('#menu').innerHTML = MODES.map(m => {
+      const n = m.key === 'mix' ? Math.min(20, inG().length) : m.pick().length;
+      if (m.key === 'wrong' && !n) return '';
+      const bk = GRADE + '.' + m.key, b = best[bk] != null ? `<span class="best">🏆 %${best[bk]}</span>` : '';
+      return `<button data-k="${m.key}"><span class="ico">${m.ico}</span><span>${m.title}<small>${m.sub} · ${n} soru</small></span>${b}</button>`;
+    }).join('');
+    $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => { beep('tap'); start(b.dataset.k); });
+    $('#bGrade').onclick = () => { beep('tap'); GRADE = null; store.set('grade', null); renderHome(); };
+  }
   $('#tSound').classList.toggle('on', settings.sound); $('#tSound').textContent = settings.sound ? '🔊 Ses açık' : '🔇 Ses kapalı';
   $('#tRead').classList.toggle('on', settings.read);
   $('#tExam').classList.toggle('on', settings.exam);
@@ -248,7 +266,7 @@ function renderQ() {
   $('#count').textContent = (S.i + 1) + '/' + S.qs.length;
   $('#barI').style.width = (S.i / S.qs.length * 100) + '%';
   $('#stars').textContent = settings.exam ? '' : '⭐ ' + S.stars;
-  $('#src').textContent = q.src;
+  $('#src').textContent = topicOf(q);
   $('#qtop').innerHTML = q.text || '';
   $('#fig').innerHTML = q.fig || '';
   $('#qq').innerHTML = q.q || '';
@@ -299,13 +317,13 @@ function confirmLeave() { return true; }
 function finish() {
   clearInterval(timerId);
   const n = S.qs.length, d = S.qs.filter((q, i) => S.answers[i] === q.ans).length, pct = Math.round(d / n * 100);
-  const best = store.get('best', {}); if (S.key !== 'wrong' && (best[S.key] == null || pct > best[S.key])) { best[S.key] = pct; store.set('best', best); }
+  const best = store.get('best', {}); const bk = GRADE + '.' + S.key; if (S.key !== 'wrong' && (best[bk] == null || pct > best[bk])) { best[bk] = pct; store.set('best', best); }
   const s = Math.floor((Date.now() - S.t0) / 1000);
   const msg = pct >= 90 ? ['🏆', 'Muhteşem!'] : pct >= 70 ? ['🌟', 'Çok iyi!'] : pct >= 50 ? ['👍', 'Güzel gidiyorsun!'] : ['💪', 'Çalışmaya devam!'];
   const wrongs = S.qs.map((q, i) => ({ q, a: S.answers[i] })).filter(x => x.a !== x.q.ans);
   let review = '';
   if (wrongs.length) review = '<div class="card" style="text-align:left;margin-top:20px"><b style="font-size:22px">Yanlış yaptığın sorular</b>' + wrongs.map(({ q, a }) =>
-    `<div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px;font-size:18px"><span class="src">${q.src}</span><br>Senin cevabın: <b style="color:var(--kirmizi)">${a == null ? '-' : L[a]}</b> · Doğru: <b style="color:var(--yesil)">${L[q.ans]}</b><br>${q.exp}</div>`).join('') + '</div>';
+    `<div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px;font-size:18px"><span class="src">${topicOf(q)}</span><br>Senin cevabın: <b style="color:var(--kirmizi)">${a == null ? '-' : L[a]}</b> · Doğru: <b style="color:var(--yesil)">${L[q.ans]}</b><br>${q.exp}</div>`).join('') + '</div>';
   $('#result').innerHTML = `<div class="big">${msg[0]}</div><h2>${msg[1]}</h2><div class="score">${d} / ${n}</div><p>Doğru oranı: %${pct} · Süre: ${Math.floor(s / 60)} dk ${s % 60} sn</p>
     <button class="main" id="rAgain">🔄 Tekrar</button>${wrongs.length ? '<button id="rWrong">🔁 Yanlışları Çöz</button>' : ''}<button id="rHome">🏠 Ana Sayfa</button>${review}`;
   if (window.ADS) ADS.result($('#result'));
@@ -316,7 +334,7 @@ function finish() {
   if ($('#rWrong')) $('#rWrong').onclick = () => start('wrong');
 }
 renderHome();
-{ const m = location.hash.match(/^#mod=(\w+)(?:&i=(\d+))?(?:&a=(\d+))?/); if (m) { start(m[1], true); if (m[2]) { S.i = +m[2]; renderQ(); } if (m[3]) choose(+m[3]); } }
+{ const m = location.hash.match(/^#mod=(\w+)(?:&i=(\d+))?(?:&a=(\d+))?/); if (m) { GRADE = GRADE || 2; start(m[1], true); if (m[2]) { S.i = +m[2]; renderQ(); } if (m[3]) choose(+m[3]); } }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 </script>
 </body>
