@@ -1,6 +1,6 @@
 // BİLSEM 2. sınıf soru bankası — kendi formatımız (metin + SVG). ans: 0=A,1=B,...
 // Kaynaklar: MEB 22 Mart 2015 2. sınıf BİLSEM sınavı (resmi cevap anahtarı),
-// "BİLSEM Sınavı Çıkmış Sorular" derlemesi, Editör Yayınevi 2. sınıf BİLSEM konu anlatımlı örnekleri.
+// ve BİLSEM tarzı örnek sorular (metin ve çizimler bu uygulama için yeniden hazırlanmıştır).
 
 // ---------- SVG yardımcıları ----------
 const SW = 'stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
@@ -64,7 +64,7 @@ const QUESTIONS = [];
 const add = q => QUESTIONS.push(q);
 const MEB = 'MEB 2015 BİLSEM Sınavı';
 const CIK = 'BİLSEM Çıkmış Soru';
-const EDT = 'Editör BİLSEM Kitabı';
+const EDT = 'BİLSEM Örnek Soru';
 
 // ===== MEB 2015 — TÜRKÇE =====
 add({ id: 'm-t1', set: 'meb', cat: 'sozel', src: MEB + ' · Türkçe 1',
@@ -436,7 +436,7 @@ add({ id: 'c38', cat: 'sozel', src: CIK + ' 38', text: '<p class="big">Yağmur �
 add({ id: 'c39', cat: 'sozel', src: CIK + ' 39', text: '<p class="big">Parmak – Yüzük<br>Kulak – ?</p>', q: BENZ, opts: ['Küpe', 'Zar', 'Kafa', 'Burun'], ans: 0, exp: 'Yüzük parmağa, küpe kulağa takılır.' });
 add({ id: 'c40', cat: 'sozel', src: CIK + ' 40', text: '<p class="big">Öğretmen – Sınıf<br>Hakem – ?</p>', q: BENZ, opts: ['Düdük', 'Saha', 'Forma', 'Top'], ans: 1, exp: 'Öğretmen sınıfta, hakem sahada görev yapar (çalıştığı yer).' });
 
-// ===== EDİTÖR KİTABI ÖRNEKLERİ =====
+// ===== BİLSEM TARZI ÖRNEK SORULAR =====
 {
   const O = '#f08c00', G = '#2f9e44', P = '#d6336c';
   const sq = c => `<rect x="25" y="25" width="50" height="50" fill="none" stroke="${c}" stroke-width="3"/>`;

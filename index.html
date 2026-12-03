@@ -6,7 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#5b2bd8">
-<title>BİLSEM 2. Sınıf – Soru Çöz</title>
+<title>Bedava BİLSEM 2. Sınıf – Ücretsiz Çıkmış Sorular ve Deneme</title>
+<meta name="description" content="BİLSEM 2. sınıf ücretsiz soru çözme: MEB çıkmış sorular, şekil, sözel ve sayısal yetenek. Tablette dokunarak çöz, anında çözümünü gör.">
+<meta property="og:title" content="Bedava BİLSEM 2. Sınıf Soru Çöz">
+<meta property="og:description" content="Ücretsiz BİLSEM hazırlık: çıkmış sorular, şekil yeteneği, sözel ve sayısal sorular. Tablet uyumlu.">
 <style>
   :root { --mor: #5b2bd8; --pembe: #e6007e; --yesil: #2fb344; --kirmizi: #e03131; --sari: #ffd43b; --bg: #f3f0ff; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -133,7 +136,7 @@
     <button class="toggle" id="tRead">🗣️ Soruyu sesli oku</button>
     <button class="toggle" id="tExam">⏱️ Sınav modu (cevaplar sonda)</button>
   </div>
-  <div class="foot">Sorular: MEB 22 Mart 2015 2. sınıf BİLSEM sınavı (resmî cevap anahtarı), BİLSEM çıkmış sorular derlemesi ve Editör Yayınevi örnekleri esas alınarak hazırlanmıştır.<br>Şekiller uygulama için yeniden çizilmiştir.</div>
+  <div class="foot">Sorular: MEB 22 Mart 2015 2. sınıf BİLSEM sınavı (resmî cevap anahtarı), BİLSEM çıkmış soruları ve BİLSEM tarzı örnek sorulardan hazırlanmıştır.<br>Şekiller uygulama için yeniden çizilmiştir.</div>
 </section>
 
 <section id="quiz" class="screen">
@@ -167,6 +170,7 @@
 </section>
 
 <script src="questions.js"></script>
+<script src="ads.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const L = 'ABCDEF';
@@ -229,7 +233,8 @@ function speak(text) {
 
 // ---- Sınav akışı ----
 let S = null, timerId = null;
-function start(key) {
+function start(key, noAd) {
+  if (!noAd && window.ADS && ADS.enabled) return ADS.gate(() => start(key, true));
   const m = MODES.find(x => x.key === key);
   let qs = m.pick(); if (!m.order && key !== 'mix') qs = shuffle(qs);
   if (!qs.length) return;
@@ -303,6 +308,7 @@ function finish() {
     `<div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px;font-size:18px"><span class="src">${q.src}</span><br>Senin cevabın: <b style="color:var(--kirmizi)">${a == null ? '-' : L[a]}</b> · Doğru: <b style="color:var(--yesil)">${L[q.ans]}</b><br>${q.exp}</div>`).join('') + '</div>';
   $('#result').innerHTML = `<div class="big">${msg[0]}</div><h2>${msg[1]}</h2><div class="score">${d} / ${n}</div><p>Doğru oranı: %${pct} · Süre: ${Math.floor(s / 60)} dk ${s % 60} sn</p>
     <button class="main" id="rAgain">🔄 Tekrar</button>${wrongs.length ? '<button id="rWrong">🔁 Yanlışları Çöz</button>' : ''}<button id="rHome">🏠 Ana Sayfa</button>${review}`;
+  if (window.ADS) ADS.result($('#result'));
   show('end'); beep('end');
   if (pct >= 70) for (let k = 0; k < 40; k++) { const c = document.createElement('div'); c.className = 'confetti'; c.textContent = ['🎉', '⭐', '🎈', '✨', '🌟'][k % 5]; c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (2 + Math.random() * 2.5) + 's'; c.style.animationDelay = Math.random() * .8 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 5000); }
   $('#rAgain').onclick = () => start(S.key);
@@ -310,7 +316,7 @@ function finish() {
   if ($('#rWrong')) $('#rWrong').onclick = () => start('wrong');
 }
 renderHome();
-{ const m = location.hash.match(/^#mod=(\w+)(?:&i=(\d+))?(?:&a=(\d+))?/); if (m) { start(m[1]); if (m[2]) { S.i = +m[2]; renderQ(); } if (m[3]) choose(+m[3]); } }
+{ const m = location.hash.match(/^#mod=(\w+)(?:&i=(\d+))?(?:&a=(\d+))?/); if (m) { start(m[1], true); if (m[2]) { S.i = +m[2]; renderQ(); } if (m[3]) choose(+m[3]); } }
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
 </script>
 </body>
