@@ -1,0 +1,25 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><pre id="out">YUKLENMEDI</pre>
+<script>window.onerror = (m, s, l) => { document.getElementById('out').textContent = 'HATA: ' + m + ' @' + s + ':' + l; };</script>
+<script src="../questions.js"></script>
+<script>
+const out = [], ids = new Set();
+const cats = {};
+for (const q of QUESTIONS) {
+  const e = [];
+  if (ids.has(q.id)) e.push('tekrar id'); ids.add(q.id);
+  if (!(q.ans >= 0 && q.ans < q.opts.length)) e.push('ans aralik disi');
+  if (!q.exp) e.push('exp yok');
+  if (!q.q && !q.text) e.push('soru metni yok');
+  const all = [q.fig || '', q.text || '', ...q.opts].join('');
+  (all.match(/<svg[\s\S]*?<\/svg>/g) || []).forEach((s, i) => {
+    const d = new DOMParser().parseFromString(s, 'image/svg+xml');
+    if (d.querySelector('parsererror')) e.push('svg' + i + ' bozuk: ' + d.querySelector('parsererror').textContent.slice(0, 80));
+    if (/NaN|undefined/.test(s)) e.push('svg' + i + ' NaN/undefined');
+  });
+  if (/undefined/.test(q.opts.join('') + (q.text || ''))) e.push('undefined metin');
+  const uniq = new Set(q.opts); if (uniq.size !== q.opts.length) e.push('ayni secenek var');
+  cats[q.cat] = (cats[q.cat] || 0) + 1;
+  if (e.length) out.push(q.id + ': ' + e.join('; '));
+}
+document.getElementById('out').textContent = 'TOPLAM ' + QUESTIONS.length + ' ' + JSON.stringify(cats) + ' meb=' + QUESTIONS.filter(q => q.set === 'meb').length + '\n' + (out.join('\n') || 'SORUN YOK');
+</script></body></html>

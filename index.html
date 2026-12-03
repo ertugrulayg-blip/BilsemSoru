@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#5b2bd8">
+<title>BİLSEM 2. Sınıf – Soru Çöz</title>
+<style>
+  :root { --mor: #5b2bd8; --pembe: #e6007e; --yesil: #2fb344; --kirmizi: #e03131; --sari: #ffd43b; --bg: #f3f0ff; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Segoe UI", "Nunito", system-ui, -apple-system, Roboto, sans-serif; background: var(--bg); color: #222; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  button { font-family: inherit; cursor: pointer; border: 0; }
+  .screen { display: none; min-height: 100%; padding: 16px; max-width: 980px; margin: 0 auto; }
+  .screen.on { display: block; }
+
+  /* Ana sayfa */
+  .hero { text-align: center; padding: 18px 0 8px; }
+  .hero h1 { margin: 0; font-size: clamp(34px, 6vw, 58px); letter-spacing: 2px; }
+  .hero h1 span:nth-child(1) { color: #e8590c } .hero h1 span:nth-child(2) { color: #1c7ed6 } .hero h1 span:nth-child(3) { color: #e64980 }
+  .hero h1 span:nth-child(4) { color: #2f9e44 } .hero h1 span:nth-child(5) { color: #ae3ec9 } .hero h1 span:nth-child(6) { color: #f59f00 }
+  .hero p { font-size: 20px; margin: 6px 0 0; color: #555; }
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+  .menu button { background: #fff; border-radius: 22px; padding: 20px; font-size: 22px; font-weight: 700; text-align: left; box-shadow: 0 6px 0 rgba(0,0,0,.12); display: flex; gap: 14px; align-items: center; min-height: 96px; transition: transform .1s; }
+  .menu button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.12); }
+  .menu .ico { font-size: 42px; }
+  .menu small { display: block; font-size: 15px; font-weight: 500; color: #666; margin-top: 4px; }
+  .menu .best { margin-left: auto; font-size: 15px; color: var(--mor); white-space: nowrap; }
+  .opts-row { display: flex; gap: 12px; justify-content: center; margin-top: 22px; flex-wrap: wrap; }
+  .toggle { background: #fff; border-radius: 99px; padding: 10px 18px; font-size: 17px; font-weight: 600; box-shadow: 0 3px 0 rgba(0,0,0,.1); }
+  .toggle.on { background: var(--mor); color: #fff; }
+  .foot { text-align: center; color: #777; font-size: 13px; margin-top: 26px; line-height: 1.5; }
+
+  /* Soru ekranı */
+  .top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .top .home, .top .speak { background: #fff; border-radius: 16px; width: 56px; height: 56px; font-size: 28px; box-shadow: 0 3px 0 rgba(0,0,0,.1); flex: none; }
+  .bar { flex: 1; height: 18px; background: #ddd6fe; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #845ef7, var(--pembe)); border-radius: 99px; transition: width .3s; }
+  .count { font-weight: 800; font-size: 20px; min-width: 64px; text-align: center; }
+  .stars { font-weight: 800; font-size: 20px; color: #f08c00; min-width: 60px; text-align: right; }
+  .timer { font-weight: 700; font-size: 18px; color: #555; min-width: 56px; text-align: center; }
+  .card { background: #fff; border-radius: 26px; padding: 20px 22px 24px; box-shadow: 0 8px 24px rgba(91,43,216,.12); }
+  .src { display: inline-block; font-size: 13px; font-weight: 700; color: var(--mor); background: #ede7ff; padding: 4px 10px; border-radius: 99px; margin-bottom: 10px; }
+  .qtext { font-size: 22px; line-height: 1.5; }
+  .qtext p { margin: 6px 0 10px; }
+  .qtext .q { font-weight: 800; margin-top: 12px; }
+  .qtext .big { font-size: 30px; font-weight: 700; line-height: 1.6; }
+  .qtext .center { text-align: center; letter-spacing: 2px; }
+  .qtext .poem { font-style: italic; font-size: 24px; padding-left: 16px; border-left: 5px solid #ddd6fe; }
+  .qtext .passage { background: #fff9db; padding: 12px 16px; border-radius: 14px; }
+  .qtext .note { background: #f1f3f5; padding: 10px 14px; border-radius: 12px; font-size: 18px; }
+  .qtext ol.nl { padding-left: 30px; } .qtext ol.nl li { margin: 4px 0; }
+  .qtext pre.islem { font-family: "Consolas", monospace; font-size: 36px; font-weight: 700; line-height: 1.25; margin: 6px 0 6px 40px; }
+  .qtext table.kod { border-collapse: collapse; font-size: 24px; margin: 10px 0; }
+  .qtext table.kod th, .qtext table.kod td { border: 2px solid #ccc; padding: 6px 18px; text-align: center; letter-spacing: 3px; font-weight: 700; }
+  .qtext table.kod th { font-size: 16px; letter-spacing: 0; background: #f8f9fa; }
+  .qtext .letters { font: 900 64px Arial, sans-serif; text-align: center; margin: 4px; }
+  .uw span { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .uw i { font-style: normal; font-size: .6em; color: var(--pembe); }
+  table.nummat { border-collapse: collapse; margin: 8px auto; font-size: 34px; font-weight: 800; }
+  table.nummat td { border: 2px solid #333; width: 76px; height: 70px; text-align: center; }
+  .c1 { color: #1c7ed6 } .c2 { color: #d6336c } .c3 { color: #2f9e44 } .qm { color: var(--pembe) }
+  .pairs { text-align: center; font-size: 0; }
+  .pairs > div { display: inline-flex; flex-direction: column; align-items: center; width: 120px; vertical-align: middle; }
+  .pairs .ar { font-size: 34px; color: #1c7ed6; vertical-align: middle; margin: 0 8px; }
+  .emo2 { font-size: 64px; line-height: 1.1; } .emo2.q { color: var(--pembe); font-weight: 800; }
+  .pairs small, .opt small { font-size: 16px; color: #555; }
+  .figwrap { text-align: center; margin: 6px 0 10px; }
+  svg.fig { width: 100%; max-width: 560px; height: auto; max-height: 46vh; }
+  svg.fig.matrix { max-width: 340px; }
+  svg.fig.small { max-width: 160px; } svg.fig.mid { max-width: 240px; }
+  svg.seq { height: 40px; width: auto; vertical-align: middle; }
+
+  .optgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+  .optgrid.six { grid-template-columns: 1fr 1fr 1fr; }
+  .opt { position: relative; background: #f8f7ff; border: 3px solid #d0bfff; border-radius: 20px; padding: 14px 14px 14px 60px; font-size: 22px; font-weight: 600; text-align: left; min-height: 78px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; transition: transform .08s; }
+  .opt:active { transform: scale(.97); }
+  .opt .lt { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; background: var(--mor); color: #fff; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+  .opt.pic { align-items: center; padding-left: 56px; }
+  .opt svg.opt-svg { width: 100%; max-width: 130px; height: auto; }
+  .opt .letter { font: 900 64px Arial, sans-serif; }
+  .opt .emo { font-size: 24px; }
+  .opt.ok { background: #d3f9d8; border-color: var(--yesil); animation: pop .35s; }
+  .opt.ok .lt { background: var(--yesil); }
+  .opt.bad { background: #ffe3e3; border-color: var(--kirmizi); animation: shake .4s; }
+  .opt.bad .lt { background: var(--kirmizi); }
+  .opt.dim { opacity: .45; }
+  .opt.sel { border-color: var(--mor); background: #e5dbff; }
+  @keyframes pop { 50% { transform: scale(1.05); } }
+  @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+  .fb { display: none; margin-top: 18px; border-radius: 20px; padding: 16px 18px; font-size: 20px; line-height: 1.45; }
+  .fb.on { display: block; }
+  .fb.good { background: #ebfbee; border: 2px solid #8ce99a; }
+  .fb.wrong { background: #fff5f5; border: 2px solid #ffa8a8; }
+  .fb b.t { font-size: 26px; display: block; margin-bottom: 4px; }
+  .next { display: block; width: 100%; margin-top: 16px; background: var(--mor); color: #fff; font-size: 26px; font-weight: 800; border-radius: 20px; padding: 18px; box-shadow: 0 6px 0 #3b1a99; }
+  .next:active { transform: translateY(4px); box-shadow: 0 2px 0 #3b1a99; }
+  .next[hidden] { display: none; }
+
+  /* Sonuç */
+  .result { text-align: center; padding-top: 30px; }
+  .result .big { font-size: 90px; } .result h2 { font-size: 38px; margin: 8px 0; }
+  .result p { font-size: 22px; }
+  .result .score { font-size: 64px; font-weight: 900; color: var(--mor); }
+  .result button { margin: 10px; padding: 16px 26px; font-size: 22px; font-weight: 800; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+  .result button.main { background: var(--mor); color: #fff; box-shadow: 0 5px 0 #3b1a99; }
+  .confetti { position: fixed; top: -20px; font-size: 28px; animation: fall linear forwards; pointer-events: none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+  @media (max-width: 640px) {
+    .optgrid.six { grid-template-columns: 1fr 1fr; }
+    .qtext { font-size: 19px; } .opt { font-size: 19px; }
+  }
+  @media (orientation: landscape) and (min-width: 1000px) {
+    #quiz .layout { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; align-items: start; }
+    #quiz .layout.nofig { display: block; }
+    #quiz .layout .optgrid { margin-top: 0; }
+  }
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <div class="hero">
+    <h1><span>B</span><span>İ</span><span>L</span><span>S</span><span>E</span><span>M</span></h1>
+    <p>2. Sınıf · Dokun, Çöz, Öğren! 🌟</p>
+  </div>
+  <div class="menu" id="menu"></div>
+  <div class="opts-row">
+    <button class="toggle" id="tSound">🔊 Ses açık</button>
+    <button class="toggle" id="tRead">🗣️ Soruyu sesli oku</button>
+    <button class="toggle" id="tExam">⏱️ Sınav modu (cevaplar sonda)</button>
+  </div>
+  <div class="foot">Sorular: MEB 22 Mart 2015 2. sınıf BİLSEM sınavı (resmî cevap anahtarı), BİLSEM çıkmış sorular derlemesi ve Editör Yayınevi örnekleri esas alınarak hazırlanmıştır.<br>Şekiller uygulama için yeniden çizilmiştir.</div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="top">
+    <button class="home" id="bHome" aria-label="Ana sayfa">🏠</button>
+    <div class="count" id="count">1/20</div>
+    <div class="bar"><i id="barI"></i></div>
+    <div class="timer" id="timer"></div>
+    <div class="stars" id="stars">⭐ 0</div>
+    <button class="speak" id="bSpeak" aria-label="Sesli oku">🔊</button>
+  </div>
+  <div class="card">
+    <div class="src" id="src"></div>
+    <div class="layout" id="layout">
+      <div>
+        <div class="qtext" id="qtop"></div>
+        <div class="figwrap" id="fig"></div>
+        <div class="qtext"><div class="q" id="qq"></div></div>
+      </div>
+      <div>
+        <div class="optgrid" id="opts"></div>
+        <div class="fb" id="fb"></div>
+        <button class="next" id="bNext" hidden>Sonraki ➜</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="end" class="screen">
+  <div class="result" id="result"></div>
+</section>
+
+<script src="questions.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const L = 'ABCDEF';
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('bilsem2.' + k)) ?? d; } catch { return d; } }, set(k, v) { localStorage.setItem('bilsem2.' + k, JSON.stringify(v)); } };
+const settings = Object.assign({ sound: true, read: false, exam: false }, store.get('settings', {}));
+
+const MODES = [
+  { key: 'meb', ico: '📝', title: 'Gerçek Sınav: MEB 2015', sub: 'Türkçe, Matematik, Genel Yetenek', pick: () => QUESTIONS.filter(q => q.set === 'meb'), order: true },
+  { key: 'sekil', ico: '🔷', title: 'Şekil Yeteneği', sub: 'Matris, örüntü, küp, parça', pick: () => QUESTIONS.filter(q => q.cat === 'sekil') },
+  { key: 'sozel', ico: '🔤', title: 'Sözel Yetenek', sub: 'Benzeşim, okuma, anlam', pick: () => QUESTIONS.filter(q => q.cat === 'sozel') },
+  { key: 'sayisal', ico: '🔢', title: 'Sayısal Yetenek', sub: 'Problem, şifre, sayma', pick: () => QUESTIONS.filter(q => q.cat === 'sayisal') },
+  { key: 'mix', ico: '🎲', title: 'Karışık 20 Soru', sub: 'Her yerden rastgele', pick: () => shuffle(QUESTIONS.slice()).slice(0, 20) },
+  { key: 'wrong', ico: '🔁', title: 'Yanlışlarımı Tekrar Çöz', sub: 'Daha önce yanlış yaptıkların', pick: () => QUESTIONS.filter(q => store.get('wrong', []).includes(q.id)) },
+];
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+
+function renderHome() {
+  const best = store.get('best', {}), wrong = store.get('wrong', []);
+  $('#menu').innerHTML = MODES.map(m => {
+    const n = m.key === 'mix' ? 20 : m.pick().length;
+    if (m.key === 'wrong' && !n) return '';
+    const b = best[m.key] != null ? `<span class="best">🏆 %${best[m.key]}</span>` : '';
+    return `<button data-k="${m.key}"><span class="ico">${m.ico}</span><span>${m.title}<small>${m.sub} · ${n} soru</small></span>${b}</button>`;
+  }).join('');
+  $('#menu').querySelectorAll('button').forEach(b => b.onclick = () => { beep('tap'); start(b.dataset.k); });
+  $('#tSound').classList.toggle('on', settings.sound); $('#tSound').textContent = settings.sound ? '🔊 Ses açık' : '🔇 Ses kapalı';
+  $('#tRead').classList.toggle('on', settings.read);
+  $('#tExam').classList.toggle('on', settings.exam);
+}
+$('#tSound').onclick = () => { settings.sound = !settings.sound; store.set('settings', settings); renderHome(); };
+$('#tRead').onclick = () => { settings.read = !settings.read; store.set('settings', settings); renderHome(); };
+$('#tExam').onclick = () => { settings.exam = !settings.exam; store.set('settings', settings); renderHome(); };
+
+// ---- Ses ----
+let actx;
+function beep(type) {
+  if (!settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { ok: [[660, 0], [880, .1], [1320, .2]], bad: [[220, 0], [180, .15]], tap: [[520, 0]], end: [[523, 0], [659, .12], [784, .24], [1046, .36]] }[type];
+    notes.forEach(([f, t]) => {
+      const o = actx.createOscillator(), gn = actx.createGain();
+      o.type = type === 'bad' ? 'square' : 'triangle'; o.frequency.value = f;
+      gn.gain.setValueAtTime(.0001, actx.currentTime + t); gn.gain.exponentialRampToValueAtTime(type === 'bad' ? .08 : .2, actx.currentTime + t + .02);
+      gn.gain.exponentialRampToValueAtTime(.0001, actx.currentTime + t + (type === 'tap' ? .08 : .25));
+      o.connect(gn).connect(actx.destination); o.start(actx.currentTime + t); o.stop(actx.currentTime + t + .3);
+    });
+  } catch (e) { }
+}
+function plain(html) { const d = document.createElement('div'); d.innerHTML = html.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<br>/g, '. ').replace(/<\/li>/g, '. '); return d.textContent.replace(/➜/g, ',').replace(/–/g, ',').replace(/\s+/g, ' ').trim(); }
+function speak(text) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.rate = .92;
+  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('tr')); if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+
+// ---- Sınav akışı ----
+let S = null, timerId = null;
+function start(key) {
+  const m = MODES.find(x => x.key === key);
+  let qs = m.pick(); if (!m.order && key !== 'mix') qs = shuffle(qs);
+  if (!qs.length) return;
+  S = { key, qs, i: 0, stars: 0, answers: [], t0: Date.now() };
+  clearInterval(timerId);
+  timerId = setInterval(() => { const s = Math.floor((Date.now() - S.t0) / 1000); $('#timer').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 500);
+  show('quiz'); renderQ();
+}
+function renderQ() {
+  const q = S.qs[S.i];
+  $('#count').textContent = (S.i + 1) + '/' + S.qs.length;
+  $('#barI').style.width = (S.i / S.qs.length * 100) + '%';
+  $('#stars').textContent = settings.exam ? '' : '⭐ ' + S.stars;
+  $('#src').textContent = q.src;
+  $('#qtop').innerHTML = q.text || '';
+  $('#fig').innerHTML = q.fig || '';
+  $('#qq').innerHTML = q.q || '';
+  $('#layout').classList.toggle('nofig', !q.fig);
+  const pic = q.opts.some(o => o.includes('<svg') || o.includes('emo2') || o.includes('class="letter"'));
+  const grid = $('#opts'); grid.className = 'optgrid' + (q.opts.length > 4 ? ' six' : '');
+  grid.innerHTML = q.opts.map((o, i) => `<button class="opt${pic ? ' pic' : ''}" data-i="${i}"><span class="lt">${L[i]}</span>${o}</button>`).join('');
+  grid.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
+  $('#fb').className = 'fb'; $('#fb').innerHTML = ''; $('#bNext').hidden = true;
+  if (settings.read) setTimeout(readQ, 250);
+}
+function readQ() { const q = S.qs[S.i]; speak(plain((q.text || '') + ' ' + (q.q || '')) + (q.opts.every(o => !o.includes('<svg')) ? '. ' + q.opts.map((o, i) => L[i] + ': ' + plain(o)).join('. ') : '')); }
+$('#bSpeak').onclick = readQ;
+
+function choose(i) {
+  const q = S.qs[S.i];
+  if (S.answers[S.i] != null) return;
+  S.answers[S.i] = i;
+  const btns = [...document.querySelectorAll('#opts .opt')];
+  const ok = i === q.ans;
+  const wrong = new Set(store.get('wrong', []));
+  if (ok) wrong.delete(q.id); else wrong.add(q.id);
+  store.set('wrong', [...wrong]);
+  if (settings.exam) {
+    btns[i].classList.add('sel'); beep('tap');
+    setTimeout(next, 450);
+    return;
+  }
+  btns.forEach((b, k) => { if (k === q.ans) b.classList.add('ok'); else if (k === i) b.classList.add('bad'); else b.classList.add('dim'); });
+  if (ok) { S.stars++; beep('ok'); } else beep('bad');
+  $('#stars').textContent = '⭐ ' + S.stars;
+  const fb = $('#fb');
+  fb.className = 'fb on ' + (ok ? 'good' : 'wrong');
+  fb.innerHTML = `<b class="t">${ok ? '🎉 Harika, doğru!' : '💡 Doğru cevap: ' + L[q.ans]}</b>${q.exp}`;
+  $('#bNext').hidden = false;
+  $('#bNext').textContent = S.i + 1 < S.qs.length ? 'Sonraki ➜' : 'Sonucu Gör 🏁';
+  setTimeout(() => fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+}
+function next() {
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (S.i + 1 < S.qs.length) { S.i++; renderQ(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  else finish();
+}
+$('#bNext').onclick = next;
+$('#bHome').onclick = () => { if (S && S.i > 0 && !confirmLeave()) return; clearInterval(timerId); if ('speechSynthesis' in window) speechSynthesis.cancel(); renderHome(); show('home'); };
+function confirmLeave() { return true; }
+
+function finish() {
+  clearInterval(timerId);
+  const n = S.qs.length, d = S.qs.filter((q, i) => S.answers[i] === q.ans).length, pct = Math.round(d / n * 100);
+  const best = store.get('best', {}); if (S.key !== 'wrong' && (best[S.key] == null || pct > best[S.key])) { best[S.key] = pct; store.set('best', best); }
+  const s = Math.floor((Date.now() - S.t0) / 1000);
+  const msg = pct >= 90 ? ['🏆', 'Muhteşem!'] : pct >= 70 ? ['🌟', 'Çok iyi!'] : pct >= 50 ? ['👍', 'Güzel gidiyorsun!'] : ['💪', 'Çalışmaya devam!'];
+  const wrongs = S.qs.map((q, i) => ({ q, a: S.answers[i] })).filter(x => x.a !== x.q.ans);
+  let review = '';
+  if (wrongs.length) review = '<div class="card" style="text-align:left;margin-top:20px"><b style="font-size:22px">Yanlış yaptığın sorular</b>' + wrongs.map(({ q, a }) =>
+    `<div style="border-top:1px solid #eee;margin-top:10px;padding-top:10px;font-size:18px"><span class="src">${q.src}</span><br>Senin cevabın: <b style="color:var(--kirmizi)">${a == null ? '-' : L[a]}</b> · Doğru: <b style="color:var(--yesil)">${L[q.ans]}</b><br>${q.exp}</div>`).join('') + '</div>';
+  $('#result').innerHTML = `<div class="big">${msg[0]}</div><h2>${msg[1]}</h2><div class="score">${d} / ${n}</div><p>Doğru oranı: %${pct} · Süre: ${Math.floor(s / 60)} dk ${s % 60} sn</p>
+    <button class="main" id="rAgain">🔄 Tekrar</button>${wrongs.length ? '<button id="rWrong">🔁 Yanlışları Çöz</button>' : ''}<button id="rHome">🏠 Ana Sayfa</button>${review}`;
+  show('end'); beep('end');
+  if (pct >= 70) for (let k = 0; k < 40; k++) { const c = document.createElement('div'); c.className = 'confetti'; c.textContent = ['🎉', '⭐', '🎈', '✨', '🌟'][k % 5]; c.style.left = Math.random() * 100 + 'vw'; c.style.animationDuration = (2 + Math.random() * 2.5) + 's'; c.style.animationDelay = Math.random() * .8 + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 5000); }
+  $('#rAgain').onclick = () => start(S.key);
+  $('#rHome').onclick = () => { renderHome(); show('home'); };
+  if ($('#rWrong')) $('#rWrong').onclick = () => start('wrong');
+}
+renderHome();
+{ const m = location.hash.match(/^#mod=(\w+)(?:&i=(\d+))?(?:&a=(\d+))?/); if (m) { start(m[1]); if (m[2]) { S.i = +m[2]; renderQ(); } if (m[3]) choose(+m[3]); } }
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+</script>
+</body>
+</html>
